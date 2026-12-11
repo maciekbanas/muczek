@@ -1,7 +1,7 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
-    "id": "musisz_obejrzec",
+    "id": "musiszobejrzec",
     "date": "2026-12-10",
     "title": "Musisz obejrzeć",
     "image": "assets/2026_12_musisz_obejrzec.png",
