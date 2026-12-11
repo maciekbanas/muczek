@@ -1,6 +1,14 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "musiszobejrzec",
+    "date": "2026-12-10",
+    "title": "Musisz obejrzeć",
+    "image": "assets/2026_12_musisz_obejrzec.png",
+    "alt": "Trzykadrowy komiks.",
+    "compact": true
+  },
+  {
     "id": "pamietasz",
     "date": "2026-11-18",
     "title": "Pamiętasz?",
