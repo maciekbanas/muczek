@@ -1,6 +1,15 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "potwierdza",
+    "date": "2026-12-19",
+    "title": "Potwierdza",
+    "image": "assets/2026_12_19_potwierdza.webp",
+    "shareImage": "assets/2026_12_19_potwierdza_share.jpg",
+    "alt": "Jednokadrowy komiks. Uśmiechnięta postać stoi przed słoniem i kolegą w czerwonej czapce. Słoń pyta: „Temu co?”. Kolega odpowiada: „Czat GPT mu potwierdza, że wszystkie jego pomysły są świetne”.",
+    "compact": true
+  },
+  {
     "id": "zarost",
     "date": "2026-12-19",
     "title": "Zarost",
