@@ -11,11 +11,12 @@ test('build delivers a static preview and existing assets for every comic', asyn
   for (const comic of comics) {
     const html = await readFile(`dist/share/${comic.id}/index.html`, 'utf8');
     assert.ok(html.includes(`property="og:url" content="https://muczek.pl/share/${comic.id}/"`));
-    assert.ok(html.includes(`property="og:image" content="https://muczek.pl/${comic.image}"`));
+    assert.ok(html.includes(`property="og:image" content="https://muczek.pl/${comic.shareImage ?? comic.image}"`));
     assert.ok(html.includes(`location.replace("https://muczek.pl/#${comic.id}")`));
     assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
     assert.ok(html.includes(`href="https://muczek.pl/#${comic.id}"`));
     await access(`dist/${comic.image}`);
+    await access(`dist/${comic.shareImage ?? comic.image}`);
   }
   assert.equal(await readFile('dist/index.html', 'utf8'), await readFile('index.html', 'utf8'));
   await access('dist/script.js');
@@ -28,4 +29,10 @@ test('preview escapes comic titles and descriptions in static markup', () => {
   assert.ok(html.includes('&lt;script&gt;&quot;&amp;'));
   assert.ok(html.includes('content="&quot; onload=&quot;bad"'));
   assert.ok(!html.includes('<script>"&'));
+});
+
+test('preview uses the optional share image for both social metadata formats', () => {
+  const html = preview({id:'test', title:'Title', alt:'Alt', image:'assets/test.webp', shareImage:'assets/preview.jpg'});
+  assert.ok(html.includes('property="og:image" content="https://muczek.pl/assets/preview.jpg"'));
+  assert.ok(html.includes('name="twitter:image" content="https://muczek.pl/assets/preview.jpg"'));
 });

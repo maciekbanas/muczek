@@ -4,7 +4,8 @@ const comics = [
     "id": "wolnywieczor",
     "date": "2026-12-16",
     "title": "Wolny wieczór",
-    "image": "assets/2026_12_wolny_wieczor.png",
+    "image": "assets/2026_12_wolny_wieczor.webp",
+    "shareImage": "assets/2026_12_wolny_wieczor_share.jpg",
     "alt": "Trzykadrowy komiks.",
     "compact": true
   },
