@@ -1,6 +1,15 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "zarost",
+    "date": "2026-12-19",
+    "title": "Zarost",
+    "image": "assets/2026_12_zarost.webp",
+    "shareImage": "assets/2026_12_zarost_share.jpg",
+    "alt": "Trzykadrowy komiks. Rozmówca w krawacie opowiada o różnych perspektywach. Słoń zasłania trąbę dłonią i przerywa: „Przepraszam…”. Na pytanie „Coś się stało?” odpowiada: „Czy mógłbyś zgolić ten zarost?”",
+    "compact": true
+  },
+  {
     "id": "wolnywieczor",
     "date": "2026-12-16",
     "title": "Wolny wieczór",
