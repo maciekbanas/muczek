@@ -14,7 +14,7 @@ export function preview(comic) {
   const title = `${comic.title} — Muczek i Przyjaciele`;
   const url = `${site}/share/${comic.id}/`;
   const target = `${site}/#${comic.id}`;
-  const image = `${site}/${comic.image}`;
+  const image = `${site}/${comic.shareImage ?? comic.image}`;
   return `<!doctype html>
 <html lang="pl">
 <head>
@@ -55,8 +55,10 @@ export async function build() {
       throw new Error(`Invalid or duplicate comic id: ${comic.id}`);
     }
     ids.add(comic.id);
-    if (!/^assets\/[a-zA-Z0-9_.-]+$/.test(comic.image)) throw new Error('Invalid image path');
-    await access(join(root, comic.image));
+    for (const path of [comic.image, comic.shareImage ?? comic.image]) {
+      if (!/^assets\/[a-zA-Z0-9_.-]+$/.test(path)) throw new Error('Invalid image path');
+      await access(join(root, path));
+    }
     if (!comic.title || !comic.alt) throw new Error(`Missing title/alt: ${comic.id}`);
   }
   const output = join(root, 'dist');
