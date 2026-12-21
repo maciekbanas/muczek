@@ -113,7 +113,7 @@ h1, h2, h3, p { margin-top: 0; }
 .primary-button:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--acid); }
 .primary-button span { font-size: 18px; }
 
-.comics-section { padding: 96px 0 110px; }
+.comics-section { padding: 40px 0 110px; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 58px; }
 .section-heading .eyebrow { margin-bottom: 15px; }
 h2 { font-size: clamp(38px, 4.2vw, 58px); letter-spacing: -.045em; line-height: 1; }
@@ -224,7 +224,7 @@ footer p { margin: 0; color: var(--muted); font: 10px "DM Mono", monospace; text
   .site-header nav a:last-child { display: none; }
   .hero { min-height: 330px; padding: 60px 0; }
   .desktop-only { display: none; }
-  .comics-section { padding: 70px 0 80px; }
+  .comics-section { padding: 28px 0 80px; }
   .section-heading { margin-bottom: 40px; }
   .comic-list { gap: 64px; }
   .comic-card, .comic-card.featured { width: 100%; }
