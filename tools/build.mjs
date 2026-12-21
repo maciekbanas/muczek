@@ -55,7 +55,7 @@ export async function build() {
       throw new Error(`Invalid or duplicate comic id: ${comic.id}`);
     }
     ids.add(comic.id);
-    for (const path of [comic.image, comic.shareImage ?? comic.image]) {
+    for (const path of new Set([comic.image, comic.shareImage ?? comic.image, comic.thumbnail ?? comic.image])) {
       if (!/^assets\/[a-zA-Z0-9_.-]+$/.test(path)) throw new Error('Invalid image path');
       await access(join(root, path));
     }

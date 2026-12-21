@@ -17,6 +17,7 @@ test('build delivers a static preview and existing assets for every comic', asyn
     assert.ok(html.includes(`href="https://muczek.pl/#${comic.id}"`));
     await access(`dist/${comic.image}`);
     await access(`dist/${comic.shareImage ?? comic.image}`);
+    if (comic.thumbnail) await access(`dist/${comic.thumbnail}`);
   }
   assert.equal(await readFile('dist/index.html', 'utf8'), await readFile('index.html', 'utf8'));
   await access('dist/script.js');
