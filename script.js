@@ -1,58 +1,133 @@
-function renderComics() {
-  const template = document.querySelector("#comic-template");
-  const list = document.querySelector(".comic-list");
-  const fragment = document.createDocumentFragment();
-  comics.forEach((comic) => {
-    const card = template.content.firstElementChild.cloneNode(true);
-    card.id = comic.id;
-    card.classList.toggle("compact", Boolean(comic.compact));
-    const time = card.querySelector("time");
-    time.dateTime = comic.date;
-    const [year, month, day] = comic.date.split("-");
-    time.textContent = `${day}.${month}.${year}`;
-    card.querySelector("h3").textContent = comic.title;
-    card.querySelector(".comic-image-button").setAttribute("aria-label", `Powiększ komiks: ${comic.title}`);
-    const image = card.querySelector("img");
-    image.src = comic.image;
-    image.alt = comic.alt;
-    fragment.append(card);
-  });
-  list.replaceChildren(fragment);
-}
-
-renderComics();
-
-// Hash targets are created by JavaScript. Wait for images so their final heights
-// do not move the selected comic after scrolling to an incoming shared link.
-const initialHash = location.hash;
-if (initialHash) {
-  const images = [...document.querySelectorAll(".comic-card img")];
-  Promise.all(images.map((image) => image.complete ? Promise.resolve() : new Promise((resolve) => {
-    image.addEventListener("load", resolve, { once: true });
-    image.addEventListener("error", resolve, { once: true });
-  }))).then(() => {
-    if (location.hash !== initialHash) return;
-    try {
-      document.getElementById(decodeURIComponent(initialHash.slice(1)))?.scrollIntoView();
-    } catch { /* Ignore malformed URL fragments. */ }
-  });
-}
-
+const comicList = document.querySelector(".comic-list");
+const comicTemplate = document.querySelector("#comic-template");
+const archive = document.querySelector(".comic-archive");
+const archiveGrid = archive.querySelector(".archive-grid");
 const lightbox = document.querySelector(".lightbox");
 const lightboxImage = lightbox.querySelector("img");
 const closeButton = lightbox.querySelector(".lightbox-close");
+const comicIndexes = new Map(comics.map((comic, index) => [comic.id, index]));
+const archiveLinks = new Map();
+let activeIndex = -1;
+let focusOnNavigation = false;
 
-document.querySelectorAll(".comic-image-button").forEach((button) => {
+function comicLink(comic, label = comic.title) {
+  const link = document.createElement("a");
+  link.href = `#${comic.id}`;
+  link.dataset.comicLink = comic.id;
+  link.textContent = label;
+  return link;
+}
+
+function formatDate(date) {
+  return date.split("-").reverse().join(".");
+}
+
+function renderArchive() {
+  const items = comics.map((comic) => {
+    const item = document.createElement("li");
+    const link = comicLink(comic);
+    const title = document.createElement("span");
+    title.className = "archive-title";
+    title.textContent = comic.title;
+    const date = document.createElement("time");
+    date.dateTime = comic.date;
+    date.textContent = formatDate(comic.date);
+    link.replaceChildren(title, date);
+    const preview = comic.thumbnail ?? comic.shareImage;
+    if (preview) {
+      const thumbnail = document.createElement("img");
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+      thumbnail.decoding = "async";
+      thumbnail.width = 400;
+      thumbnail.height = 250;
+      thumbnail.src = preview;
+      link.prepend(thumbnail);
+    }
+    item.append(link);
+    archiveLinks.set(comic.id, link);
+    return item;
+  });
+  archiveGrid.replaceChildren(...items);
+  if (activeIndex >= 0) archiveLinks.get(comics[activeIndex].id)?.setAttribute("aria-current", "true");
+  archive.hidden = items.length === 0;
+}
+
+function renderComic(index) {
+  if (index === activeIndex || !comics[index]) return;
+  const comic = comics[index];
+  if (lightbox.open) lightbox.close();
+  if (activeIndex >= 0) archiveLinks.get(comics[activeIndex].id)?.removeAttribute("aria-current");
+  activeIndex = index;
+  archiveLinks.get(comic.id)?.setAttribute("aria-current", "true");
+
+  const card = comicTemplate.content.firstElementChild.cloneNode(true);
+  card.id = comic.id;
+  card.classList.toggle("compact", Boolean(comic.compact));
+  const time = card.querySelector("time");
+  time.dateTime = comic.date;
+  time.textContent = formatDate(comic.date);
+  card.querySelector("h3").textContent = comic.title;
+
+  const button = card.querySelector(".comic-image-button");
+  button.setAttribute("aria-label", `Powiększ komiks: ${comic.title}`);
+  const image = button.querySelector("img");
+  image.alt = comic.alt;
+  image.fetchPriority = "high";
+  image.src = comic.image;
   button.addEventListener("click", () => {
-    const image = button.querySelector("img");
-    lightboxImage.src = image.src;
-    lightboxImage.alt = image.alt;
+    lightboxImage.alt = comic.alt;
+    lightboxImage.src = comic.image;
     lightbox.showModal();
   });
+
+  addShareActions(card, comic.title);
+  const links = document.createElement("nav");
+  links.className = "comic-navigation";
+  links.setAttribute("aria-label", "Nawigacja między paskami");
+  const older = comics[index + 1];
+  const newer = comics[index - 1];
+  if (older) {
+    const link = comicLink(older, "← Poprzedni");
+    link.setAttribute("aria-label", `Poprzedni: ${older.title}`);
+    links.append(link);
+  }
+  if (newer) {
+    const link = comicLink(newer, "Następny →");
+    link.setAttribute("aria-label", `Następny: ${newer.title}`);
+    links.append(link);
+  }
+  if (links.childElementCount) card.append(links);
+  comicList.replaceChildren(card);
+}
+
+function showHashComic() {
+  let index;
+  try {
+    index = comicIndexes.get(decodeURIComponent(location.hash.slice(1)));
+  } catch { /* An invalid URL fragment is not a comic link. */ }
+  if (index !== undefined || activeIndex < 0 || !location.hash) renderComic(index ?? 0);
+  if (index !== undefined) {
+    const card = document.getElementById(comics[index].id);
+    if (focusOnNavigation) card.querySelector("h3").focus({ preventScroll: true });
+    card.scrollIntoView();
+  }
+  focusOnNavigation = false;
+}
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("a[data-comic-link]");
+  if (!link || event.defaultPrevented || event.button !== 0 ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  focusOnNavigation = true;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    showHashComic();
+  }
 });
+window.addEventListener("hashchange", showHashComic);
 
 closeButton.addEventListener("click", () => lightbox.close());
-
 lightbox.addEventListener("click", (event) => {
   if (event.target === lightbox) lightbox.close();
 });
@@ -87,8 +162,7 @@ async function loadVisitCount() {
 
 loadVisitCount();
 
-document.querySelectorAll(".comic-card[id]").forEach((card) => {
-  const title = card.querySelector("h3").textContent;
+function addShareActions(card, title) {
   const url = `https://muczek.pl/share/${card.id}/`;
   const actions = document.createElement("div");
   actions.className = "comic-actions";
@@ -146,4 +220,7 @@ document.querySelectorAll(".comic-card[id]").forEach((card) => {
     }
   });
   options.append(copy);
-});
+}
+
+showHashComic();
+renderArchive();

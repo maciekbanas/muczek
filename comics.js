@@ -7,7 +7,8 @@ const comics = [
     "image": "assets/2026_12_21_wyrozumialosc.webp",
     "shareImage": "assets/2026_12_21_wyrozumialosc_share.jpg",
     "alt": "Trzykadrowy komiks. Córka przeprasza tatę, że nie wstała dziś do przedszkola. Tata odpowiada: „Nic nie szkodzi, kochanie, trzeba czasem zrobić sobie przerwę”. Gdy córka pyta: „Mogę wafelka?”, tata marszczy brwi: „Wafelki są dla tych, co wstają do przedszkola…”.",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_wyrozumialosc.jpg"
   },
   {
     "id": "potwierdza",
@@ -16,7 +17,8 @@ const comics = [
     "image": "assets/2026_12_21_potwierdza.webp",
     "shareImage": "assets/2026_12_21_potwierdza_share.jpg",
     "alt": "Jednokadrowy komiks. Uśmiechnięta postać stoi przed słoniem i kolegą w czerwonej czapce. Słoń pyta: „Temu co?”. Kolega odpowiada: „Czat GPT mu potwierdza, że każdy jego pomysł jest świetny…”.",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_potwierdza.jpg"
   },
   {
     "id": "zarost",
@@ -25,7 +27,8 @@ const comics = [
     "image": "assets/2026_12_zarost.webp",
     "shareImage": "assets/2026_12_zarost_share.jpg",
     "alt": "Trzykadrowy komiks. Rozmówca w krawacie opowiada o różnych perspektywach. Słoń zasłania trąbę dłonią i przerywa: „Przepraszam…”. Na pytanie „Coś się stało?” odpowiada: „Czy mógłbyś zgolić ten zarost?”",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_zarost.jpg"
   },
   {
     "id": "wolnywieczor",
@@ -34,7 +37,8 @@ const comics = [
     "image": "assets/2026_12_wolny_wieczor.webp",
     "shareImage": "assets/2026_12_wolny_wieczor_share.jpg",
     "alt": "Trzykadrowy komiks.",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_wolnywieczor.jpg"
   },
   {
     "id": "musiszobejrzec",
@@ -42,7 +46,8 @@ const comics = [
     "title": "Musisz obejrzeć",
     "image": "assets/2026_12_musisz_obejrzec.png",
     "alt": "Trzykadrowy komiks.",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_musiszobejrzec.jpg"
   },
   {
     "id": "pamietasz",
@@ -50,7 +55,8 @@ const comics = [
     "title": "Pamiętasz?",
     "image": "assets/2026_11_pamietasz.png",
     "alt": "Trzykadrowy komiks.",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_pamietasz.jpg"
   },
   {
     "id": "buka",
@@ -58,7 +64,8 @@ const comics = [
     "title": "Buka",
     "image": "assets/2026_11_buka.png",
     "alt": "Trzykadrowy komiks.",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_buka.jpg"
   },
   {
     "id": "keto",
@@ -66,7 +73,8 @@ const comics = [
     "title": "Keto",
     "image": "assets/2026_10_keto.png",
     "alt": "Trzykadrowy komiks.",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_keto.jpg"
   },
   {
     "id": "zyczenia",
@@ -74,7 +82,8 @@ const comics = [
     "title": "Życzenia",
     "image": "assets/2026_10_zyczenia.png",
     "alt": "Trzykadrowy komiks. Słoń pyta, jak złożyć koledze z pracy życzenia urodzinowe. Za radą znajomego mówi od serca: życzy koledze kradzieży nowego auta i zwolnienia z pracy.",
-    "compact": true
+    "compact": true,
+    "thumbnail": "assets/thumb_zyczenia.jpg"
   },
   {
     "id": "nie-przejmuj-sie",
@@ -82,7 +91,8 @@ const comics = [
     "title": "Nie przejmuj się",
     "image": "assets/2026_09_nie_przejmuj_sie.png",
     "alt": "Trzykadrowy komiks. Muzyk martwi się, że ludzie nabiają się z niego na forum. Kolega słoń mówi mu, by się nie przejmował, po czym sam zaczyna się przejmować.",
-    "compact": false
+    "compact": false,
+    "thumbnail": "assets/thumb_nie-przejmuj-sie.jpg"
   },
   {
     "id": "bezalkoholowe",
@@ -90,6 +100,7 @@ const comics = [
     "title": "Bezalkoholowe",
     "image": "assets/2026_09_bezalkoholowe.png",
     "alt": "Dwukadrowy komiks. Klient bierze butelkę ze sklepowej półki, a sprzedawca przypomina mu, że jest bezalkoholowa.",
-    "compact": false
+    "compact": false,
+    "thumbnail": "assets/thumb_bezalkoholowe.jpg"
   }
 ];
