@@ -38,9 +38,13 @@ function comicThumbnail(comic) {
 function renderSidebar() {
   const sidebar = document.querySelector(".comic-sidebar");
   const list = sidebar.querySelector(".comic-sidebar-list");
-  for (const id of ["pamietasz", "wolnywieczor", "potwierdza"]) {
-    const comic = comics[comicIndexes.get(id)];
-    if (!comic) continue;
+  const candidates = comics.filter((_, index) => index !== activeIndex);
+  const count = Math.min(6, candidates.length);
+  for (let index = 0; index < count; index += 1) {
+    // Draw without replacement and keep the result for this page load.
+    const draw = index + Math.floor(Math.random() * (candidates.length - index));
+    [candidates[index], candidates[draw]] = [candidates[draw], candidates[index]];
+    const comic = candidates[index];
     const item = document.createElement("li");
     const link = comicLink(comic);
     const thumbnail = comicThumbnail(comic);
