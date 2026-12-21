@@ -1,6 +1,15 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "wyrozumialosc",
+    "date": "2026-12-21",
+    "title": "Wyrozumiałość",
+    "image": "assets/2026_12_21_wyrozumialosc.webp",
+    "shareImage": "assets/2026_12_21_wyrozumialosc_share.jpg",
+    "alt": "Trzykadrowy komiks. Córka przeprasza tatę, że nie wstała dziś do przedszkola. Tata odpowiada: „Nic nie szkodzi, kochanie, trzeba czasem zrobić sobie przerwę”. Gdy córka pyta: „Mogę wafelka?”, tata marszczy brwi: „Wafelki są dla tych, co wstają do przedszkola…”.",
+    "compact": true
+  },
+  {
     "id": "potwierdza",
     "date": "2026-12-19",
     "title": "Potwierdza",
