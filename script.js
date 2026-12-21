@@ -22,6 +22,39 @@ function formatDate(date) {
   return date.split("-").reverse().join(".");
 }
 
+function comicThumbnail(comic) {
+  const preview = comic.thumbnail ?? comic.shareImage;
+  if (!preview) return null;
+  const thumbnail = document.createElement("img");
+  thumbnail.alt = "";
+  thumbnail.loading = "lazy";
+  thumbnail.decoding = "async";
+  thumbnail.width = 400;
+  thumbnail.height = 250;
+  thumbnail.src = preview;
+  return thumbnail;
+}
+
+function renderSidebar() {
+  const sidebar = document.querySelector(".comic-sidebar");
+  const list = sidebar.querySelector(".comic-sidebar-list");
+  const candidates = comics.filter((_, index) => index !== activeIndex);
+  const count = Math.min(8, candidates.length);
+  for (let index = 0; index < count; index += 1) {
+    // Draw without replacement and keep the result for this page load.
+    const draw = index + Math.floor(Math.random() * (candidates.length - index));
+    [candidates[index], candidates[draw]] = [candidates[draw], candidates[index]];
+    const comic = candidates[index];
+    const item = document.createElement("li");
+    const link = comicLink(comic);
+    const thumbnail = comicThumbnail(comic);
+    if (thumbnail) link.prepend(thumbnail);
+    item.append(link);
+    list.append(item);
+  }
+  sidebar.hidden = !list.childElementCount;
+}
+
 function renderArchive() {
   const items = comics.map((comic) => {
     const item = document.createElement("li");
@@ -33,17 +66,8 @@ function renderArchive() {
     date.dateTime = comic.date;
     date.textContent = formatDate(comic.date);
     link.replaceChildren(title, date);
-    const preview = comic.thumbnail ?? comic.shareImage;
-    if (preview) {
-      const thumbnail = document.createElement("img");
-      thumbnail.alt = "";
-      thumbnail.loading = "lazy";
-      thumbnail.decoding = "async";
-      thumbnail.width = 400;
-      thumbnail.height = 250;
-      thumbnail.src = preview;
-      link.prepend(thumbnail);
-    }
+    const thumbnail = comicThumbnail(comic);
+    if (thumbnail) link.prepend(thumbnail);
     item.append(link);
     archiveLinks.set(comic.id, link);
     return item;
@@ -224,3 +248,4 @@ function addShareActions(card, title) {
 
 showHashComic();
 renderArchive();
+renderSidebar();

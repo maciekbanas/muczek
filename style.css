@@ -288,3 +288,43 @@ footer p { margin: 0; color: var(--muted); font: 10px "DM Mono", monospace; text
 @media (max-width: 760px) {
   .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.comic-sidebar { display: none; }
+@media (min-width: 901px) and (hover: hover) {
+  .comic-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 74%) minmax(0, 1fr);
+    gap: clamp(24px, 3.4vw, 48px);
+    align-items: start;
+  }
+  .comic-feature .comic-card { width: 100%; }
+  .comic-sidebar:not([hidden]) { display: block; }
+  .comic-sidebar-list { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0; }
+  .comic-sidebar-list a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .comic-sidebar-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .comic-sidebar-list img {
+    width: 64px;
+    height: 40px;
+    flex: none;
+    object-fit: cover;
+    background: var(--white);
+  }
+  .comic-sidebar-contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 8px;
+    font-size: 13px;
+    text-underline-offset: 3px;
+  }
+}
