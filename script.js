@@ -1,9 +1,7 @@
 const comicList = document.querySelector(".comic-list");
 const comicTemplate = document.querySelector("#comic-template");
-const comicSectionTitle = document.querySelector("#comics-title");
 const archive = document.querySelector(".comic-archive");
 const archiveGrid = archive.querySelector(".archive-grid");
-const randomButton = document.querySelector(".comic-random");
 const lightbox = document.querySelector(".lightbox");
 const lightboxImage = lightbox.querySelector("img");
 const closeButton = lightbox.querySelector(".lightbox-close");
@@ -53,7 +51,6 @@ function renderArchive() {
   archiveGrid.replaceChildren(...items);
   if (activeIndex >= 0) archiveLinks.get(comics[activeIndex].id)?.setAttribute("aria-current", "true");
   archive.hidden = items.length === 0;
-  randomButton.hidden = items.length < 2;
 }
 
 function renderComic(index) {
@@ -63,7 +60,6 @@ function renderComic(index) {
   if (activeIndex >= 0) archiveLinks.get(comics[activeIndex].id)?.removeAttribute("aria-current");
   activeIndex = index;
   archiveLinks.get(comic.id)?.setAttribute("aria-current", "true");
-  comicSectionTitle.textContent = index === 0 ? "Najnowszy pasek" : "Wybrany pasek";
 
   const card = comicTemplate.content.firstElementChild.cloneNode(true);
   card.id = comic.id;
@@ -128,13 +124,6 @@ document.addEventListener("click", (event) => {
     event.preventDefault();
     showHashComic();
   }
-});
-randomButton.addEventListener("click", () => {
-  if (comics.length < 2) return;
-  const draw = Math.floor(Math.random() * (comics.length - 1));
-  const index = draw >= activeIndex ? draw + 1 : draw;
-  focusOnNavigation = true;
-  location.hash = comics[index].id;
 });
 window.addEventListener("hashchange", showHashComic);
 

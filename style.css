@@ -149,8 +149,7 @@ h2 { font-size: clamp(38px, 4.2vw, 58px); letter-spacing: -.045em; line-height: 
 .comic-meta {
   display: flex;
   justify-content: space-between;
-  padding: 0 1px 12px;
-  border-bottom: 1px solid var(--ink);
+  padding-inline: 1px;
   font: 11px "DM Mono", monospace;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -239,16 +238,13 @@ footer p { margin: 0; color: var(--muted); font: 10px "DM Mono", monospace; text
   *, *::before, *::after { transition: none !important; }
 }
 
-.comic-toolbar,
 .comic-navigation {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 24px;
 }
-.comic-toolbar { justify-content: space-between; margin-bottom: 24px; }
-.comic-toolbar h2, .comic-archive h2 { margin: 0; font-size: clamp(30px, 4vw, 46px); }
-.comic-random, .comic-navigation a {
+.comic-navigation a {
   min-height: 44px;
   padding: 8px 12px;
   display: inline-flex;
@@ -262,8 +258,7 @@ footer p { margin: 0; color: var(--muted); font: 10px "DM Mono", monospace; text
   text-decoration: none;
   cursor: pointer;
 }
-.comic-random[hidden] { display: none; }
-.comic-random:hover, .comic-navigation a:hover { background: var(--acid); }
+.comic-navigation a:hover { background: var(--acid); }
 .comic-navigation { margin-top: 16px; }
 .comic-archive { margin-top: clamp(56px, 8vw, 96px); padding-top: 24px; border-top: 1px solid var(--line); }
 .archive-grid {
@@ -271,7 +266,7 @@ footer p { margin: 0; color: var(--muted); font: 10px "DM Mono", monospace; text
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(12px, 2vw, 24px);
   list-style: none;
-  margin: 24px 0 0;
+  margin: 0;
   padding: 0;
 }
 .archive-grid a {
