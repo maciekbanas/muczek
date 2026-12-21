@@ -39,7 +39,7 @@ function renderSidebar() {
   const sidebar = document.querySelector(".comic-sidebar");
   const list = sidebar.querySelector(".comic-sidebar-list");
   const candidates = comics.filter((_, index) => index !== activeIndex);
-  const count = Math.min(6, candidates.length);
+  const count = Math.min(8, candidates.length);
   for (let index = 0; index < count; index += 1) {
     // Draw without replacement and keep the result for this page load.
     const draw = index + Math.floor(Math.random() * (candidates.length - index));
