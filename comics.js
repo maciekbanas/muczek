@@ -1,6 +1,16 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "grinch",
+    "date": "2026-12-23",
+    "title": "Grinch",
+    "image": "assets/2026_12_23_grinch.webp",
+    "shareImage": "assets/2026_12_23_grinch_share.jpg",
+    "alt": "Dwukadrowy komiks. Mężczyzna w czerwonej czapce niesie choinkę na ramieniu, obok idzie dziecko. Przechodzień woła: „Uważaj pan z tą choinką!”. Mężczyzna odpowiada z uśmiechem: „Sorki Grinch…”.",
+    "compact": true,
+    "thumbnail": "assets/thumb_grinch.jpg"
+  },
+  {
     "id": "wyrozumialosc",
     "date": "2026-12-21",
     "title": "Wyrozumiałość",
