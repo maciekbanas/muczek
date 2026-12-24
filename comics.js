@@ -1,6 +1,16 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "sprzatanie",
+    "date": "2026-12-24",
+    "title": "Sprzątanie",
+    "image": "assets/2026_12_23_sprzatanie.webp",
+    "shareImage": "assets/2026_12_23_sprzatanie_share.jpg",
+    "alt": "Dwukadrowy komiks. Tata w niebieskim swetrze mówi rodzinie: „Kochani! Sprzątanie nie jest najważniejsze przed świętami…”. W drugim kadrze krzywi się z bólu. Córka pyta: „Tatusiu?”, a stojąca obok postać odpowiada: „Chyba stanął na klocku Lego…”.",
+    "compact": true,
+    "thumbnail": "assets/thumb_sprzatanie.jpg"
+  },
+  {
     "id": "grinch",
     "date": "2026-12-23",
     "title": "Grinch",
