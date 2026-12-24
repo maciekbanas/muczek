@@ -1,1 +1,5 @@
 dist/
+admin-service/node_modules/
+admin-service/.env
+admin-service/.env.*
+!admin-service/.env.example

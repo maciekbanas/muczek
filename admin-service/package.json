@@ -1,0 +1,17 @@
+{
+  "name": "muczek-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "multer": "2.5.0"
+  }
+}

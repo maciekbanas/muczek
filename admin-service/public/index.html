@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Muczek · Panel administracyjny</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="https://muczek.pl/">Muczek i przyjaciele</a><span>Panel administracyjny</span></header>
+  <main>
+    <p id="status" role="status" aria-live="polite">Sprawdzam sesję…</p>
+    <section id="login" hidden class="card">
+      <h1>Dodaj komiks</h1><p>Zaloguj się kontem GitHub właściciela strony.</p>
+      <a class="button" href="/login">Zaloguj przez GitHub</a>
+    </section>
+    <section id="editor" hidden>
+      <div class="top"><h1>Nowy pasek</h1><button id="logout" type="button" class="secondary">Wyloguj</button></div>
+      <div class="layout">
+      <form id="comic-form" class="card">
+        <label>Tytuł<input name="title" maxlength="100" required placeholder="Np. Sprzątanie"></label>
+        <label>Data publikacji<input name="date" type="date" required></label>
+        <label>Adres paska<input name="slug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="sprzatanie"><small>https://muczek.pl/#<span id="slug-preview">…</span></small></label>
+        <label>Obraz<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required><small>PNG, JPG lub WebP · do 20 MiB · maks. 16 mln pikseli</small></label>
+        <label>Opis alternatywny<textarea name="alt" required maxlength="1500" rows="5" placeholder="Opisz kadry i dialog."></textarea></label>
+      </form>
+      <section class="card preview" aria-label="Podgląd paska"><h2>Podgląd</h2><p id="preview-date"></p><h3 id="preview-title">Tytuł paska</h3><div id="placeholder">Wybierz obraz, aby zobaczyć podgląd.</div><img id="image-preview" hidden alt=""><div id="publication-controls"><p class="note">Oryginał zostanie zachowany. Panel przygotuje bezstratny WebP (jeśli obraz jest identyczny i plik mniejszy), miniaturę oraz obraz do udostępniania. Po kliknięciu GitHub zapisze wszystko i uruchomi wdrożenie.</p><button id="publish" type="submit" form="comic-form">Opublikuj pasek</button></div></section>
+      </div>
+      <section id="result" class="card" hidden aria-live="polite"><h2>Zapisano w repozytorium</h2><p>Wdrożenie na stronie może potrwać kilka minut.</p><a id="result-link" target="_blank" rel="noopener noreferrer">Otwórz pasek po wdrożeniu</a> · <a id="commit-link" target="_blank" rel="noopener noreferrer">Zobacz commit</a><p><button id="another" type="button" class="secondary">Dodaj następny</button></p></section>
+    </section>
+  </main>
+</body>
+</html>
