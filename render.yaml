@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: muczek-admin
+    runtime: docker
+    plan: free
+    rootDir: admin-service
+    healthCheckPath: /health
+    envVars:
+      - key: PUBLIC_ORIGIN
+        value: https://admin.muczek.pl
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false

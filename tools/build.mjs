@@ -67,6 +67,7 @@ export async function build() {
   for (const file of ['index.html', 'style.css', 'script.js', 'comics.js', 'CNAME']) {
     await copyFile(join(root, file), join(output, file));
   }
+  await cp(join(root, 'admin'), join(output, 'admin'), { recursive: true });
   await cp(join(root, 'assets'), join(output, 'assets'), { recursive: true });
   for (const comic of comics) {
     const directory = join(output, 'share', comic.id);

@@ -20,6 +20,8 @@ test('build delivers a static preview and existing assets for every comic', asyn
     if (comic.thumbnail) await access(`dist/${comic.thumbnail}`);
   }
   assert.equal(await readFile('dist/index.html', 'utf8'), await readFile('index.html', 'utf8'));
+  await access('dist/admin/index.html');
+  assert.ok((await readFile('dist/admin/index.html', 'utf8')).includes('https://admin.muczek.pl/'));
   await access('dist/script.js');
   await access('dist/comics.js');
   assert.equal((await readFile('dist/CNAME', 'utf8')).trim(), 'muczek.pl');
