@@ -68,6 +68,23 @@ export async function makeAssets(buffer, entry) {
   }catch{throw new PublicError('Nie udało się przygotować obrazu. Użyj pojedynczego PNG, JPEG lub WebP o maks. 16 mln pikseli.');}
   finally{await rm(directory,{recursive:true,force:true});}
 }
+// Only these fixed labels are shown/logged; never include request bodies, tokens,
+// URLs with query strings, or GitHub's raw response.
+function githubStage(path,method) {
+  if(method==='POST' && path===repo+'/git/blobs') return 'zapis pliku';
+  if(method==='POST' && path===repo+'/git/trees') return 'tworzenie drzewa';
+  if(method==='POST' && path===repo+'/git/commits') return 'tworzenie commita';
+  if(method==='PATCH' && path===repo+'/git/refs/heads/main') return 'aktualizacja main';
+  return 'odczyt danych';
+}
+function githubConflictReason(error) {
+  const hints=[error?.message,...(Array.isArray(error?.errors)?error.errors.flatMap(e=>[e?.field,e?.code,e?.message]):[])].filter(x=>typeof x==='string').join(' ');
+  if(/email|e-mail/i.test(hints)) return 'adres autora/commitera';
+  if(/protected|ruleset|repository rule|GH013|GH006|required status check|signed commit/i.test(hints)) return 'reguły ochrony gałęzi';
+  if(/fast.forward|reference update failed/i.test(hints)) return 'konflikt gałęzi';
+  if(/spam|rate.limit/i.test(hints)) return 'limit żądań';
+  return 'odrzucenie żądania';
+}
 export async function github(token,path,{method='GET',body,fetcher=fetch}={}) {
   const response=await fetcher(apiRoot+path,{
     method, redirect:'error', signal:AbortSignal.timeout(45_000),
@@ -77,7 +94,14 @@ export async function github(token,path,{method='GET',body,fetcher=fetch}={}) {
   if(!response.ok) {
     if(response.status===401) throw new PublicError('Sesja GitHub wygasła. Zaloguj się ponownie.',401);
     if([403,404].includes(response.status)) throw new PublicError('Brak dostępu do repozytorium. Sprawdź instalację i uprawnienia GitHub App.',403);
-    if([409,422].includes(response.status)) throw new PublicError('GitHub odrzucił zmianę (np. równoległa edycja lub ochrona gałęzi). Odśwież i spróbuj ponownie.',409);
+    if([409,422].includes(response.status)) {
+      const stage=githubStage(path,method);
+      let reason='odrzucenie żądania';
+      try { reason=githubConflictReason(await response.json()); } catch {}
+      const detail=stage+'; HTTP '+response.status+'; '+reason;
+      console.warn('GitHub publication: '+detail);
+      throw new PublicError('GitHub odrzucił zmianę ('+detail+'). Niczego nie nadpisano; sprawdź archiwum przed ponowną próbą.',409);
+    }
     throw new PublicError('GitHub chwilowo nie przyjmuje żądania. Sprawdź archiwum przed ponowną próbą.',502);
   }
   return response.json();
@@ -110,7 +134,11 @@ export async function publish({token,fields,buffer,request=github}) {
     elements.push({path,mode:'100644',type:'blob',sha:blob.sha});
   }
   const nextTree=await api('/git/trees','POST',{base_tree:baseTree,tree:elements});
-  const nextCommit=await api('/git/commits','POST',{message:'Dodaj pasek „'+entry.title.replace(/[\r\n]/g,' ')+'”',tree:nextTree.sha,parents:[parent]});
+  // The session has already been checked against the immutable owner ID.
+  // Specify both identities explicitly so an App user token does not have to
+  // infer a private email address. Use GitHub's ID-based noreply address.
+  const identity={name:'maciekbanas',email:ownerId+'+maciekbanas@users.noreply.github.com'};
+  const nextCommit=await api('/git/commits','POST',{message:'Dodaj pasek „'+entry.title.replace(/[\r\n]/g,' ')+'”',tree:nextTree.sha,parents:[parent],author:identity,committer:identity});
   // No force, no partial publishing. A concurrent change is rejected by GitHub.
   const latest=await api('/git/ref/heads/main');
   if(latest.object.sha!==parent)throw new PublicError('Archiwum zmieniło się w trakcie zapisu. Niczego nie nadpisano; spróbuj ponownie.',409);
