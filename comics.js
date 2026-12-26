@@ -1,6 +1,16 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "bajki-na-swieta",
+    "date": "2026-12-26",
+    "title": "Bajki na Święta",
+    "alt": "Dwukadrowy komiks. Córka pyta mamę: „Mamo, czemu tata płacze?”. W drugim kadrze tata płacze, siedząc z dziećmi na kanapie. Mama odpowiada: „Ogląda z dziećmi bajki na święta”.",
+    "compact": true,
+    "image": "assets/2026_12_26_bajki_na_swieta.webp",
+    "shareImage": "assets/2026_12_26_bajki_na_swieta_share.jpg",
+    "thumbnail": "assets/thumb_bajki-na-swieta.jpg"
+  },
+  {
     "id": "sprzatanie",
     "date": "2026-12-24",
     "title": "Sprzątanie",
