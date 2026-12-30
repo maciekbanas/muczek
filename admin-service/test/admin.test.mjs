@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createApp } from '../server.mjs';
-import { parseArchive,insertComic,validate,makeAssets,publish,ownerId,repoId,repo,today,PublicError } from '../publisher.mjs';
+import { parseArchive,insertComic,validate,makeAssets,publish,github,ownerId,repoId,repo,today,PublicError } from '../publisher.mjs';
 
 const original=await readFile(new URL('../../comics.js',import.meta.url),'utf8');
 const fields={title:'Próba',date:today(),slug:'proba-test',alt:'Test: dwukadrowy pasek.'};
@@ -58,6 +58,9 @@ test('publishes all files and catalog in one commit, never force-pushes',async()
   assert.ok(tree.tree.some(x=>x.path==='assets/thumb_proba-test.jpg'));
   const catalog=m.blobs.get(tree.tree.find(x=>x.path==='comics.js').sha);
   assert.equal(parseArchive(catalog.toString()).entries[0].id,'proba-test');
+  const commit=m.calls.find(c=>c.method==='POST'&&c.path.endsWith('/git/commits')).body;
+  assert.deepEqual(commit.author,{name:'maciekbanas',email:ownerId+'+maciekbanas@users.noreply.github.com'});
+  assert.deepEqual(commit.committer,commit.author);
   assert.deepEqual(m.calls.at(-1).body,{sha:'new-commit',force:false});
   assert.equal(m.calls.filter(c=>c.method==='PATCH').length,1);
 });
@@ -70,6 +73,21 @@ test('conflict produces no forced retry; duplicate does not write anything',asyn
   assert.ok(dup.calls.every(c=>c.method==='GET'));
 });
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{'Content-Type':'application/json'}});
+test('GitHub 409/422 diagnostics identify the step without leaking raw messages',async()=>{
+  for(const [path,method,status,message,expected] of [
+    ['/git/commits','POST',422,'No email was given SECRET-TOKEN','tworzenie commita; HTTP 422; adres autora/commitera'],
+    ['/git/refs/heads/main','PATCH',409,'GH013 repository rule violations SECRET-TOKEN','aktualizacja main; HTTP 409; reguły ochrony gałęzi'],
+    ['/git/blobs','POST',422,'unexpected SECRET-TOKEN','zapis pliku; HTTP 422; odrzucenie żądania']
+  ]) {
+    await assert.rejects(github('SECRET-TOKEN',repo+path,{method,fetcher:async()=>json({message},status)}),error=>{
+      assert.equal(error.status,409);
+      assert.ok(error.message.includes(expected));
+      assert.ok(!error.message.includes('SECRET-TOKEN'));
+      return true;
+    });
+  }
+});
+
 test('HTTP session requires intended GitHub user, valid state and CSRF; upload and logout',async t=>{
   let id=ownerId,seen=null,exchanged=0;
   let cfg={origin:'http://127.0.0.1',clientId:'test-id',clientSecret:'test-secret',secure:false};
