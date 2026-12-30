@@ -76,7 +76,7 @@ export function createApp(config,{fetcher=fetch,publisher=publish}={}) {
       if(user.id!==ownerId) throw new PublicError('Ten panel jest dostępny wyłącznie dla właściciela Muczka.',403);
       const repository=await github(token,repo,{fetcher});
       if(repository.id!==repoId) throw new PublicError('Nieprawidłowe repozytorium.',403);
-      // A GitHub App must be installed on the intended repository with Contents: read/write.
+      // A GitHub App must be installed on the intended repository with Contents and Pull requests: read/write.
       prune(sessions,128);
       sessions.delete(cookies(req)[sessionName]);
       const sid=nonce(),csrf=nonce(),ttl=Math.min(sessionTtl,grant.expires_in*1000);
@@ -117,7 +117,7 @@ export function createApp(config,{fetcher=fetch,publisher=publish}={}) {
     // Never log tokens, request bodies, OAuth query strings, or GitHub responses.
     if(status===500)console.error('Admin request failed');
     if(req.path==='/oauth/callback'||req.path==='/login')return res.status(status).type('text').send(message+' Wróć na stronę główną panelu.');
-    res.status(status).json({error:message});
+    res.status(status).json({error:message,...(err instanceof PublicError && err.pullRequestUrl?{pullRequestUrl:err.pullRequestUrl}:{})});
   });
   return app;
 }

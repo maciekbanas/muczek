@@ -12,6 +12,7 @@
   <header><a class="brand" href="https://muczek.pl/">Muczek i przyjaciele</a><span>Panel administracyjny</span></header>
   <main>
     <p id="status" role="status" aria-live="polite">Sprawdzam sesję…</p>
+    <a id="pending-pr" hidden target="_blank" rel="noopener noreferrer">Otwórz PR i sprawdź jego stan</a>
     <section id="login" hidden class="card">
       <h1>Dodaj komiks</h1><p>Zaloguj się kontem GitHub właściciela strony.</p>
       <a class="button" href="/login">Zaloguj przez GitHub</a>
@@ -26,9 +27,9 @@
         <label>Obraz<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required><small>PNG, JPG lub WebP · do 20 MiB · maks. 16 mln pikseli</small></label>
         <label>Opis alternatywny<textarea name="alt" required maxlength="1500" rows="5" placeholder="Opisz kadry i dialog."></textarea></label>
       </form>
-      <section class="card preview" aria-label="Podgląd paska"><h2>Podgląd</h2><p id="preview-date"></p><h3 id="preview-title">Tytuł paska</h3><div id="placeholder">Wybierz obraz, aby zobaczyć podgląd.</div><img id="image-preview" hidden alt=""><div id="publication-controls"><p class="note">Oryginał zostanie zachowany. Panel przygotuje bezstratny WebP (jeśli obraz jest identyczny i plik mniejszy), miniaturę oraz obraz do udostępniania. Po kliknięciu GitHub zapisze wszystko i uruchomi wdrożenie.</p><button id="publish" type="submit" form="comic-form">Opublikuj pasek</button></div></section>
+      <section class="card preview" aria-label="Podgląd paska"><h2>Podgląd</h2><p id="preview-date"></p><h3 id="preview-title">Tytuł paska</h3><div id="placeholder">Wybierz obraz, aby zobaczyć podgląd.</div><img id="image-preview" hidden alt=""><div id="publication-controls"><p class="note">Oryginał zostanie zachowany. Panel przygotuje bezstratny WebP (jeśli obraz jest identyczny i plik mniejszy), miniaturę oraz obraz do udostępniania. Po kliknięciu panel utworzy i scali PR zgodnie z regułami GitHub, a następnie ruszy wdrożenie.</p><button id="publish" type="submit" form="comic-form">Opublikuj pasek</button></div></section>
       </div>
-      <section id="result" class="card" hidden aria-live="polite"><h2>Zapisano w repozytorium</h2><p>Wdrożenie na stronie może potrwać kilka minut.</p><a id="result-link" target="_blank" rel="noopener noreferrer">Otwórz pasek po wdrożeniu</a> · <a id="commit-link" target="_blank" rel="noopener noreferrer">Zobacz commit</a><p><button id="another" type="button" class="secondary">Dodaj następny</button></p></section>
+      <section id="result" class="card" hidden aria-live="polite"><h2>Zapisano w repozytorium</h2><p>Wdrożenie na stronie może potrwać kilka minut.</p><a id="result-link" target="_blank" rel="noopener noreferrer">Otwórz pasek po wdrożeniu</a> · <a id="commit-link" target="_blank" rel="noopener noreferrer">Zobacz commit</a> · <a id="pr-link" target="_blank" rel="noopener noreferrer">Zobacz PR</a><p><button id="another" type="button" class="secondary">Dodaj następny</button></p></section>
     </section>
   </main>
 </body>

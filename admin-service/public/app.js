@@ -12,7 +12,7 @@ function updatePreview(){
 }
 async function request(path,opts={}){
   const res=await fetch(path,{...opts,headers:{...(opts.headers??{}),...(opts.method==='POST'?{'X-CSRF-Token':csrf}:{})}});
-  const body=await res.json();if(!res.ok)throw Object.assign(new Error(body.error??'Wystąpił błąd.'),{status:res.status});return body;
+  const body=await res.json();if(!res.ok)throw Object.assign(new Error(body.error??'Wystąpił błąd.'),{status:res.status,pullRequestUrl:body.pullRequestUrl});return body;
 }
 async function init(){
   try{
@@ -35,13 +35,16 @@ form.elements.image.addEventListener('change',()=>{
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
   const submit=$('#publish'),logout=$('#logout');submit.disabled=true;logout.disabled=true;
-  message('Przygotowuję grafikę i zapisuję pasek. Nie zamykaj karty…');
+  $('#pending-pr').hidden=true;
+  message('Przygotowuję grafikę, tworzę i scalam PR. Nie zamykaj karty…');
   try{
     const data=await request('/api/publish',{method:'POST',body:new FormData(form)});
     $('#result-link').href=data.url;$('#commit-link').href='https://github.com/maciekbanas/muczek/commit/'+data.commit;
+    $('#pr-link').href=data.pullRequestUrl;$('#pr-link').hidden=!data.pullRequestUrl;
     result.hidden=false;form.hidden=true;$('#publication-controls').hidden=true;message('Zapisano „'+data.title+'”. Trwa wdrożenie.');result.scrollIntoView({block:'nearest'});
   }catch(err){
     message(err.status===401?'Sesja wygasła. Otwórz panel ponownie w nowej karcie i zaloguj się.':err.message||'Nie udało się potwierdzić publikacji. Sprawdź archiwum przed ponowną próbą.',true);
+    if(/^https:\/\/github\.com\/maciekbanas\/muczek\/pull\/\d+$/.test(err.pullRequestUrl??'')){$('#pending-pr').href=err.pullRequestUrl;$('#pending-pr').hidden=false;}
   }finally{submit.disabled=false;logout.disabled=false;}
 });
 $('#another').addEventListener('click',()=>{form.reset();form.elements.date.value=sessionDate;slugEdited=false;form.elements.image.dispatchEvent(new Event('change'));updatePreview();result.hidden=true;form.hidden=false;$('#publication-controls').hidden=false;message('Gotowy do dodania kolejnego paska.');form.elements.title.focus();});
