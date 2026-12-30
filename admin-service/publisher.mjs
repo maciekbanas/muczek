@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 export const repo = '/repos/maciekbanas/muczek';
 const apiRoot = 'https://api.github.com';
@@ -74,7 +75,9 @@ function githubStage(path,method) {
   if(method==='POST' && path===repo+'/git/blobs') return 'zapis pliku';
   if(method==='POST' && path===repo+'/git/trees') return 'tworzenie drzewa';
   if(method==='POST' && path===repo+'/git/commits') return 'tworzenie commita';
-  if(method==='PATCH' && path===repo+'/git/refs/heads/main') return 'aktualizacja main';
+  if(method==='POST' && path===repo+'/git/refs') return 'tworzenie gałęzi';
+  if(method==='POST' && path===repo+'/pulls') return 'tworzenie PR';
+  if(method==='PUT' && /^\/repos\/maciekbanas\/muczek\/pulls\/\d+\/merge$/.test(path)) return 'scalanie PR';
   return 'odczyt danych';
 }
 function githubConflictReason(error) {
@@ -93,7 +96,11 @@ export async function github(token,path,{method='GET',body,fetcher=fetch}={}) {
   });
   if(!response.ok) {
     if(response.status===401) throw new PublicError('Sesja GitHub wygasła. Zaloguj się ponownie.',401);
-    if([403,404].includes(response.status)) throw new PublicError('Brak dostępu do repozytorium. Sprawdź instalację i uprawnienia GitHub App.',403);
+    if([403,404].includes(response.status)) {
+      const stage=githubStage(path,method);
+      throw new PublicError('Brak dostępu ('+stage+'; HTTP '+response.status+'). Sprawdź, czy prywatna GitHub App ma Contents i Pull requests: Read and write oraz czy zaakceptowano zmianę uprawnień.',403);
+    }
+    if(response.status===405 && method==='PUT') throw new PublicError('GitHub nie zezwala obecnie na scalenie PR (HTTP 405). Sprawdź wymagane kontrole, konflikty i reguły gałęzi.',409);
     if([409,422].includes(response.status)) {
       const stage=githubStage(path,method);
       let reason='odrzucenie żądania';
@@ -109,7 +116,18 @@ export async function github(token,path,{method='GET',body,fetcher=fetch}={}) {
 function verifyBlob(bytes, sha) {
   return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')===sha;
 }
-export async function publish({token,fields,buffer,request=github}) {
+const validSha=value=>typeof value==='string' && /^[a-f0-9]{40}$/.test(value);
+const validNumber=value=>Number.isSafeInteger(value)&&value>0;
+const prUrl=number=>'https://github.com/maciekbanas/muczek/pull/'+number;
+function pending(message,number,status=409) {
+  const err=new PublicError(message,status);
+  if(validNumber(number))err.pullRequestUrl=prUrl(number);
+  return err;
+}
+const matchesPR=(pr,branch,sha)=>validNumber(pr?.number) && pr?.head?.repo?.id===repoId &&
+  pr.head.ref===branch && pr.head.sha===sha && pr?.base?.repo?.id===repoId && pr.base.ref==='main';
+
+export async function publish({token,fields,buffer,request=github,wait=sleep}) {
   const entry=validate(fields);
   const api=(path,method='GET',body)=>request(token,repo+path,{method,body});
   const ref=await api('/git/ref/heads/main');
@@ -122,6 +140,16 @@ export async function publish({token,fields,buffer,request=github}) {
   if(catalog.type!=='file'||catalog.encoding!=='base64') throw new PublicError('Nie można odczytać archiwum.',409);
   const source=Buffer.from(catalog.content,'base64').toString('utf8');
   if(parseArchive(source).entries.some(c=>c.id===entry.id)) throw new PublicError('Pasek o takim adresie już istnieje. Niczego nie nadpisano.',409);
+  // A stable per-strip branch prevents multiple pending PRs for the same slug.
+  // Never update a pre-existing branch; reuse it only for identical changes.
+  const branch='muczek-admin/publish/'+entry.id;
+  const refName='refs/heads/'+branch;
+  const matching=await api('/git/matching-refs/heads/'+branch);
+  if(!Array.isArray(matching))throw new PublicError('Nie można zweryfikować gałęzi publikacji.',502);
+  const existing=matching.find(v=>v.ref===refName);
+  const pendingPRs=await api('/pulls?'+new URLSearchParams({state:'open',head:'maciekbanas:'+branch,base:'main'}));
+  if(!Array.isArray(pendingPRs))throw new PublicError('Nie można zweryfikować istniejących PR.',502);
+  if(pendingPRs.length)throw pending('PR dla tego paska już istnieje. Nie utworzono duplikatu. Otwórz go i sprawdź stan publikacji.',pendingPRs[0].number);
   const prepared=await makeAssets(buffer,entry);
   const paths=new Set(tree.tree.map(x=>x.path));
   for (const path of prepared.files.keys()) if(paths.has(path)) throw new PublicError('Plik już istnieje: '+path+'. Niczego nie nadpisano.',409);
@@ -138,11 +166,60 @@ export async function publish({token,fields,buffer,request=github}) {
   // Specify both identities explicitly so an App user token does not have to
   // infer a private email address. Use GitHub's ID-based noreply address.
   const identity={name:'maciekbanas',email:ownerId+'+maciekbanas@users.noreply.github.com'};
-  const nextCommit=await api('/git/commits','POST',{message:'Dodaj pasek „'+entry.title.replace(/[\r\n]/g,' ')+'”',tree:nextTree.sha,parents:[parent],author:identity,committer:identity});
-  // No force, no partial publishing. A concurrent change is rejected by GitHub.
+  const title='Dodaj pasek „'+entry.title.replace(/[\r\n]/g,' ')+'”';
+  let commitSha;
+  if(existing) {
+    // Recovery from a failed PR creation (e.g. missing app permission).
+    // Only resume the exact same content and parent; never overwrite a ref.
+    commitSha=existing.object?.sha;
+    if(!validSha(commitSha))throw new PublicError('Nie można zweryfikować istniejącej gałęzi publikacji.',409);
+    const previous=await api('/git/commits/'+commitSha);
+    if(previous.tree?.sha!==nextTree.sha || previous.parents?.length!==1 || previous.parents[0].sha!==parent)
+      throw new PublicError('Istnieje gałąź publikacji o tym adresie z inną zawartością lub starszą wersją archiwum. Sprawdź ją w GitHub przed ponowną próbą.',409);
+  } else {
+    const nextCommit=await api('/git/commits','POST',{message:title,tree:nextTree.sha,parents:[parent],author:identity,committer:identity});
+    commitSha=nextCommit.sha;
+    if(!validSha(commitSha))throw new PublicError('Nie można zweryfikować commita publikacji.',502);
+  }
   const latest=await api('/git/ref/heads/main');
   if(latest.object.sha!==parent)throw new PublicError('Archiwum zmieniło się w trakcie zapisu. Niczego nie nadpisano; spróbuj ponownie.',409);
-  await api('/git/refs/heads/main','PATCH',{sha:nextCommit.sha,force:false});
-  return { id:entry.id, title:entry.title, url:'https://muczek.pl/#'+entry.id, commit:nextCommit.sha,
-    originalBytes:prepared.originalBytes, displayBytes:prepared.displayBytes };
+  if(!existing)await api('/git/refs','POST',{ref:refName,sha:commitSha});
+  let pr;
+  try {
+    pr=await api('/pulls','POST',{title,head:branch,base:'main',body:'Pasek dodany przez panel administracyjny Muczka. Oryginał, grafika, miniatura oraz katalog w jednym commicie.'});
+  }catch(error) {
+    // Do not retry an uncertain create. A subsequent request detects an open
+    // PR, or resumes the identical commit on the existing branch.
+    if(error instanceof PublicError)throw new PublicError(error.message+' Gałąź publikacji została przygotowana; po rozwiązaniu problemu można ponowić próbę z tym samym paskiem.',error.status);
+    throw new PublicError('Nie udało się potwierdzić utworzenia PR. Sprawdź otwarte PR przed ponowną próbą.',502);
+  }
+  if(!matchesPR(pr,branch,commitSha))throw pending('Nie można zweryfikować PR utworzonego dla paska. Nie zlecono scalenia.',pr?.number);
+  const number=pr.number;
+  const pullPath='/pulls/'+number;
+  let mergedSha;
+  try {
+    // GitHub calculates mergeability asynchronously on new PRs. Poll only
+    // read endpoints, then let GitHub enforce its rules on a single merge.
+    for(let i=0;i<6 && pr.mergeable==null;i++){
+      await wait(800);
+      pr=await api(pullPath);
+      if(!matchesPR(pr,branch,commitSha))throw pending('PR zmienił się. Nie zlecono scalenia.',number);
+    }
+    if(pr.state!=='open'||pr.mergeable!==true)throw pending('PR został utworzony, ale GitHub nie potwierdził możliwości bezpiecznego scalenia. Sprawdź PR.',number);
+    const beforeMerge=await api('/git/ref/heads/main');
+    if(beforeMerge.object.sha!==parent)throw pending('Archiwum zmieniło się w trakcie publikacji. PR pozostawiono do sprawdzenia; nie zlecono scalenia.',number);
+    const merged=await api(pullPath+'/merge','PUT',{sha:commitSha,merge_method:'squash',commit_title:title});
+    if(merged.merged!==true||!validSha(merged.sha))throw pending('GitHub nie potwierdził scalenia PR. Sprawdź PR przed ponowną próbą.',number);
+    mergedSha=merged.sha;
+  }catch(error){
+    // If the merge response was lost, verify status without submitting again.
+    // Success is reported only for this exact PR/head and a known merge SHA.
+    try{
+      const current=await api(pullPath);
+      if(matchesPR(current,branch,commitSha)&&current.merged===true&&validSha(current.merge_commit_sha))mergedSha=current.merge_commit_sha;
+    }catch{}
+    if(!mergedSha)throw pending((error instanceof PublicError?error.message:'Nie udało się potwierdzić scalenia.')+' Sprawdź stan PR; nie ponawiaj publikacji w ciemno.',number,error instanceof PublicError?error.status:502);
+  }
+  return { id:entry.id, title:entry.title, url:'https://muczek.pl/#'+entry.id, commit:mergedSha,
+    pullRequestUrl:prUrl(number), originalBytes:prepared.originalBytes, displayBytes:prepared.displayBytes };
 }
