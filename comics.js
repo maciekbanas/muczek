@@ -1,6 +1,16 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "nic-nie-szkodzi",
+    "date": "2026-12-30",
+    "title": "Nic nie szkodzi",
+    "alt": "Mama mówi do synka, by przeprosił za puszczenie bąka. Pan Słonik przyznaj się, że to on i mówi \"Nic nie szkodzi\".",
+    "compact": true,
+    "image": "assets/2026_12_30_nic-nie-szkodzi.webp",
+    "shareImage": "assets/2026_12_30_nic-nie-szkodzi_share.jpg",
+    "thumbnail": "assets/thumb_nic-nie-szkodzi.jpg"
+  },
+  {
     "id": "bajki-na-swieta",
     "date": "2026-12-26",
     "title": "Bajki na Święta",
