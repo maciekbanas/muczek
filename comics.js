@@ -1,6 +1,16 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "postanowienia-noworoczne",
+    "date": "2026-12-31",
+    "title": "Postanowienia noworoczne",
+    "alt": "Trzykadrowy komiks. Trzy postacie świętują Nowy Rok. Pierwsza postanawia więcej trenować, druga pić mniej kawy. Pan Słonik zaczyna mówić o swoim postanowieniu, a po chwili stwierdza: „Pierdolę”.",
+    "compact": true,
+    "image": "assets/2026_12_31_postanowienia_noworoczne.webp",
+    "shareImage": "assets/2026_12_31_postanowienia_noworoczne_share.jpg",
+    "thumbnail": "assets/thumb_postanowienia-noworoczne.jpg"
+  },
+  {
     "id": "nic-nie-szkodzi",
     "date": "2026-12-30",
     "title": "Nic nie szkodzi",
@@ -93,10 +103,11 @@ const comics = [
     "id": "pamietasz",
     "date": "2026-11-18",
     "title": "Pamiętasz?",
-    "image": "assets/2026_11_pamietasz.png",
+    "image": "assets/2026_11_pamietasz.webp",
     "alt": "Trzykadrowy komiks.",
     "compact": true,
-    "thumbnail": "assets/thumb_pamietasz.jpg"
+    "thumbnail": "assets/thumb_pamietasz.jpg",
+    "shareImage": "assets/2026_11_pamietasz_share.jpg"
   },
   {
     "id": "buka",
