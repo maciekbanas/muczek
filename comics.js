@@ -1,6 +1,16 @@
 // Kolejność wpisów określa kolejność pasków na stronie (najnowsze na początku).
 const comics = [
   {
+    "id": "tworzenie-komiksow",
+    "date": "2027-01-02",
+    "title": "Tworzenie komiksów",
+    "alt": "Dwukadrowy komiks. Lis otoczony przez dzieci mówi: „I pamiętajcie dzieci! Tworzenie komiksów to ciężka praca!”. W drugim kadrze, wciąż otoczony dziećmi, myśli: „Och! Kiedy mi w końcu dadzą pójść porysować!”.",
+    "compact": true,
+    "image": "assets/2026_12_29_tworzenie_komiksow.webp",
+    "shareImage": "assets/2026_12_29_tworzenie_komiksow_share.jpg",
+    "thumbnail": "assets/thumb_tworzenie-komiksow.jpg"
+  },
+  {
     "id": "postanowienia-noworoczne",
     "date": "2026-12-31",
     "title": "Postanowienia noworoczne",
